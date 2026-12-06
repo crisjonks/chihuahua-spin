@@ -9,6 +9,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const accountArea = document.getElementById("accountArea");
     const accountEmail = document.getElementById("accountEmail");
     const logoutButton = document.getElementById("logoutButton");
+    const saveStatus = document.getElementById("saveStatus");
+    const menuToggle = document.getElementById("menuToggle");
+    const menuPanel = document.getElementById("menuPanel");
 
     let pendingGuestSpins = 0;
     if (firebaseConfigured) {
@@ -32,6 +35,15 @@ document.addEventListener("DOMContentLoaded", () => {
         spinTextElement.textContent = spinCounter === 1 ? "spin" : "spins";
     }
 
+    function showSaveProblem(error) {
+        console.error("Firebase spin save failed:", error);
+        if (error?.code?.includes("permission-denied")) {
+            saveStatus.textContent = "Firestore denied saving. Publish firestore.rules in Firebase.";
+        } else {
+            saveStatus.textContent = "Could not save spins. Check your Firebase Firestore setup.";
+        }
+    }
+
     function savePendingGuestSpins() {
         try {
             if (pendingGuestSpins > 0) {
@@ -46,6 +58,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     showSpinCount();
 
+    menuToggle.addEventListener("click", () => {
+        menuPanel.hidden = !menuPanel.hidden;
+        menuToggle.setAttribute("aria-expanded", String(!menuPanel.hidden));
+        menuToggle.setAttribute("aria-label", menuPanel.hidden ? "Open menu" : "Close menu");
+    });
+
     loginButton.addEventListener("click", () => {
         window.location.href = "login.html";
     });
@@ -54,7 +72,9 @@ document.addEventListener("DOMContentLoaded", () => {
         event.preventDefault();
         try {
             await signOut(auth);
-        } catch {}
+        } catch (error) {
+            showSaveProblem(error);
+        }
     });
 
     if (firebaseConfigured) {
@@ -86,16 +106,17 @@ document.addEventListener("DOMContentLoaded", () => {
                     spinCounter = savedSpins;
                     showSpinCount();
                 }
-            }, () => {});
+            }, error => showSaveProblem(error));
 
             if (pendingGuestSpins > 0) {
                 const guestSpinsToSave = pendingGuestSpins;
                 pendingGuestSpins = 0;
                 try {
                     await setDoc(userSpins, { spins: increment(guestSpinsToSave) }, { merge: true });
-                } catch {
+                } catch (error) {
                     pendingGuestSpins = guestSpinsToSave;
                     savePendingGuestSpins();
+                    showSaveProblem(error);
                     return;
                 }
                 savePendingGuestSpins();
@@ -118,6 +139,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const userSpins = doc(db, "users", currentUser.uid);
-        setDoc(userSpins, { spins: increment(1) }, { merge: true }).catch(() => {});
+        setDoc(userSpins, { spins: increment(1) }, { merge: true }).catch(showSaveProblem);
     }, 4200);
 });
