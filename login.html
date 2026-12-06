@@ -8,11 +8,11 @@
 <body>
     <p><a href="index.html">Back to Chihuahua Spin</a></p>
     <h1>Log in or sign up</h1>
-    <p>Use your email as your username.</p>
 
     <p>
-        <button id="loginMode" type="button">Log in</button>
-        <button id="signupMode" type="button">Sign up</button>
+        <a id="loginMode" href="#login">Log in</a>
+        |
+        <a id="signupMode" href="#signup">Sign up</a>
     </p>
 
     <form id="authForm">
@@ -27,7 +27,7 @@
         <button id="submitButton" type="submit">Log in</button>
     </form>
 
-    <p><button id="resetPassword" type="button">Forgot your password?</button></p>
+    <p><a id="resetPassword" href="#reset-password">Forgot your password?</a></p>
     <p id="message" role="status" aria-live="polite"></p>
 
     <script type="module" src="login.js"></script>

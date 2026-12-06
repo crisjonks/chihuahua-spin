@@ -27,8 +27,14 @@ function setMode(nextMode) {
     showMessage("");
 }
 
-loginModeButton.addEventListener("click", () => setMode("login"));
-signupModeButton.addEventListener("click", () => setMode("signup"));
+loginModeButton.addEventListener("click", event => {
+    event.preventDefault();
+    setMode("login");
+});
+signupModeButton.addEventListener("click", event => {
+    event.preventDefault();
+    setMode("signup");
+});
 
 if (!firebaseConfigured) {
     showMessage("Firebase is not connected yet. Follow the setup steps in README.md, then try again.");
@@ -40,6 +46,7 @@ const friendlyErrors = {
     "auth/invalid-credential": "That email and password did not match.",
     "auth/user-not-found": "That email and password did not match.",
     "auth/wrong-password": "That email and password did not match.",
+    "auth/operation-not-allowed": "Email and password sign-in is not enabled in Firebase yet.",
     "auth/weak-password": "Use a password with at least 6 characters.",
     "auth/too-many-requests": "Too many tries. Wait a little, then try again."
 };
@@ -65,7 +72,8 @@ form.addEventListener("submit", async event => {
     }
 });
 
-resetButton.addEventListener("click", async () => {
+resetButton.addEventListener("click", async event => {
+    event.preventDefault();
     if (!firebaseConfigured) return;
 
     const email = emailInput.value.trim();

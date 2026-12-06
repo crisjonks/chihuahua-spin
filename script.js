@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const accountArea = document.getElementById("accountArea");
     const accountEmail = document.getElementById("accountEmail");
     const logoutButton = document.getElementById("logoutButton");
+    const resetSpinsButton = document.getElementById("resetSpinsButton");
 
     let pendingGuestSpins = 0;
     if (firebaseConfigured) {
@@ -67,6 +68,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    resetSpinsButton.addEventListener("click", () => {
+        window.location.href = "reset.html";
+    });
+
     if (firebaseConfigured) {
         onAuthStateChanged(auth, async user => {
             authReady = true;
@@ -89,7 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
             loginButton.hidden = true;
             accountArea.hidden = false;
             accountEmail.textContent = `Signed in as ${user.email}`;
-            setSpinStatus("Your spins are saved to your account.");
+            setSpinStatus("");
 
             const userSpins = doc(db, "users", user.uid);
             stopListeningToSpins = onSnapshot(userSpins, snapshot => {
