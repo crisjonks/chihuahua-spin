@@ -10,7 +10,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const accountArea = document.getElementById("accountArea");
     const accountEmail = document.getElementById("accountEmail");
     const logoutButton = document.getElementById("logoutButton");
-    const resetSpinsButton = document.getElementById("resetSpinsButton");
 
     let pendingGuestSpins = 0;
     if (firebaseConfigured) {
@@ -66,10 +65,6 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch {
             setSpinStatus("Could not log out. Please try again.");
         }
-    });
-
-    resetSpinsButton.addEventListener("click", () => {
-        window.location.href = "reset.html";
     });
 
     if (firebaseConfigured) {
