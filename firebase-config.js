@@ -1,24 +1,21 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
-// Replace these values with the config from your Firebase web app.
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    appId: "YOUR_FIREBASE_APP_ID"
+  apiKey: "AIzaSyAyn3kHJNOR1uVMglHdxP0dE9hncLa0ZeM",
+  authDomain: "chihuahua-spin-178f1.firebaseapp.com",
+  projectId: "chihuahua-spin-178f1",
+  storageBucket: "chihuahua-spin-178f1.firebasestorage.app",
+  messagingSenderId: "163511500729",
+  appId: "1:163511500729:web:0d0765d0287f9d0da78068",
+  measurementId: "G-TMM80MGK86"
 };
 
-export const firebaseConfigured = !Object.values(firebaseConfig).some(value => value.startsWith("YOUR_"));
-
-let auth = null;
-let db = null;
-
-if (firebaseConfigured) {
-    const app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    db = getFirestore(app);
-}
-
-export { auth, db };
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
