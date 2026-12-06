@@ -5,10 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chihuahua Spin</title>
     <style>
+        header {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+        }
+
         body {
             display: flex;
             justify-content: center;
             align-items: center;
+            min-height: 100vh;
             margin: 0;
             text-align: center;
             background-color: #f1f1f1; 
@@ -21,11 +28,20 @@
     </style>
 </head>
 <body>
+    <header>
+        <button id="loginButton" type="button">Log in</button>
+        <span id="accountArea" hidden>
+            <span id="accountEmail"></span>
+            <button id="logoutButton" type="button">Log out</button>
+        </span>
+    </header>
+
     <div>
         <img src="spin.gif" id="chihuahua" alt="Chihuahua Spin">
         <p>You have sat through <span id="spinCount">0</span> <span id="spinText">spins</span>!</p>
+        <p id="spinStatus" role="status" aria-live="polite"></p>
     </div>
 
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
 </body>
 </html>

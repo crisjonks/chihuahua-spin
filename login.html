@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in or sign up - Chihuahua Spin</title>
+</head>
+<body>
+    <p><a href="index.html">Back to Chihuahua Spin</a></p>
+    <h1>Log in or sign up</h1>
+    <p>Use your email as your username.</p>
+
+    <p>
+        <button id="loginMode" type="button">Log in</button>
+        <button id="signupMode" type="button">Sign up</button>
+    </p>
+
+    <form id="authForm">
+        <p>
+            <label for="email">Email</label><br>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+        </p>
+        <p>
+            <label for="password">Password</label><br>
+            <input id="password" name="password" type="password" autocomplete="current-password" minlength="6" required>
+        </p>
+        <button id="submitButton" type="submit">Log in</button>
+    </form>
+
+    <p><button id="resetPassword" type="button">Forgot your password?</button></p>
+    <p id="message" role="status" aria-live="polite"></p>
+
+    <script type="module" src="login.js"></script>
+</body>
+</html>
