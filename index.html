@@ -23,6 +23,10 @@
             margin: 0;
         }
 
+        #accountArea a {
+            display: block;
+        }
+
         body {
             display: flex;
             justify-content: center;
@@ -44,11 +48,9 @@
         <button id="loginButton" type="button">Log in</button>
         <div id="accountArea" hidden>
             <span id="accountEmail"></span>
-            <button id="logoutButton" type="button">Log out</button>
+            <a id="logoutButton" href="#logout">Log out</a>
             <p>Your spins are saved to your account.</p>
-            <form action="reset.html" method="get">
-                <p type="submit">Reset spins</p>
-            </form>
+            <a href="reset.html">Reset spins</a>
         </div>
     </header>
 

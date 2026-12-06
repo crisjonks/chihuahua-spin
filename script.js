@@ -5,7 +5,6 @@ import { auth, db, firebaseConfigured } from "./firebase-config.js";
 document.addEventListener("DOMContentLoaded", () => {
     const spinCountElement = document.getElementById("spinCount");
     const spinTextElement = document.getElementById("spinText");
-    const spinStatusElement = document.getElementById("spinStatus");
     const loginButton = document.getElementById("loginButton");
     const accountArea = document.getElementById("accountArea");
     const accountEmail = document.getElementById("accountEmail");
@@ -33,10 +32,6 @@ document.addEventListener("DOMContentLoaded", () => {
         spinTextElement.textContent = spinCounter === 1 ? "spin" : "spins";
     }
 
-    function setSpinStatus(message) {
-        spinStatusElement.textContent = message;
-    }
-
     function savePendingGuestSpins() {
         try {
             if (pendingGuestSpins > 0) {
@@ -51,20 +46,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     showSpinCount();
 
-    if (!firebaseConfigured) {
-        setSpinStatus("Sign in is not set up yet. Add your Firebase web app settings first.");
-    }
-
     loginButton.addEventListener("click", () => {
         window.location.href = "login.html";
     });
 
-    logoutButton.addEventListener("click", async () => {
+    logoutButton.addEventListener("click", async event => {
+        event.preventDefault();
         try {
             await signOut(auth);
-        } catch {
-            setSpinStatus("Could not log out. Please try again.");
-        }
+        } catch {}
     });
 
     if (firebaseConfigured) {
@@ -82,14 +72,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 accountArea.hidden = true;
                 spinCounter = pendingGuestSpins;
                 showSpinCount();
-                setSpinStatus("Sign in to save your spins to your account.");
                 return;
             }
 
             loginButton.hidden = true;
             accountArea.hidden = false;
             accountEmail.textContent = `Signed in as ${user.email}`;
-            setSpinStatus("");
 
             const userSpins = doc(db, "users", user.uid);
             stopListeningToSpins = onSnapshot(userSpins, snapshot => {
@@ -98,9 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     spinCounter = savedSpins;
                     showSpinCount();
                 }
-            }, () => {
-                setSpinStatus("Could not load your saved spins. Check your Firestore setup.");
-            });
+            }, () => {});
 
             if (pendingGuestSpins > 0) {
                 const guestSpinsToSave = pendingGuestSpins;
@@ -110,7 +96,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 } catch {
                     pendingGuestSpins = guestSpinsToSave;
                     savePendingGuestSpins();
-                    setSpinStatus("Could not save your guest spins. Check your Firestore setup.");
                     return;
                 }
                 savePendingGuestSpins();
@@ -133,8 +118,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const userSpins = doc(db, "users", currentUser.uid);
-        setDoc(userSpins, { spins: increment(1) }, { merge: true }).catch(() => {
-            setSpinStatus("Could not save your latest spin. Check your connection and Firestore setup.");
-        });
+        setDoc(userSpins, { spins: increment(1) }, { merge: true }).catch(() => {});
     }, 4200);
 });
