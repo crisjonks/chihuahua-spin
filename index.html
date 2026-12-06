@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f1f1f1">
     <title>Chihuahua Spin</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" href="./dog.png">
+    <link rel="apple-touch-icon" href="./dog.png">
     <style>
         header {
             position: absolute;
@@ -77,5 +81,13 @@
     </div>
 
     <script type="module" src="script.js"></script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./service-worker.js")
+                    .catch(error => console.error("Could not register the app service worker:", error));
+            });
+        }
+    </script>
 </body>
 </html>
