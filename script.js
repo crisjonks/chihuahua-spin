@@ -13,7 +13,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const saveStatus = document.getElementById("saveStatus");
     const menuToggle = document.getElementById("menuToggle");
     const menuPanel = document.getElementById("menuPanel");
-    const timerTime = document.getElementById("timerTime");
 
     let pendingGuestSpins = 0;
     if (firebaseConfigured) {
@@ -31,26 +30,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentUser = null;
     let authReady = !firebaseConfigured;
     let stopListeningToSpins = null;
-
-    let timerStartedAt = Date.now();
-    try {
-        const savedStart = Number(sessionStorage.getItem("chihuahuaVisitStartedAt"));
-        if (Number.isFinite(savedStart) && savedStart > 0) {
-            timerStartedAt = savedStart;
-        } else {
-            sessionStorage.setItem("chihuahuaVisitStartedAt", String(timerStartedAt));
-        }
-    } catch {
-        // The timer still works for this page if session storage is unavailable.
-    }
-
-    function updateWatchTimer() {
-        const elapsedSeconds = Math.max(0, Math.floor((Date.now() - timerStartedAt) / 1000));
-        const hours = Math.floor(elapsedSeconds / 3600);
-        const minutes = Math.floor((elapsedSeconds % 3600) / 60);
-        const seconds = elapsedSeconds % 60;
-        timerTime.textContent = `${hours}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
-    }
 
     function showSpinCount() {
         spinCountElement.textContent = spinCounter;
@@ -79,8 +58,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     showSpinCount();
-    updateWatchTimer();
-    setInterval(updateWatchTimer, 1000);
 
     menuToggle.addEventListener("click", () => {
         menuPanel.hidden = !menuPanel.hidden;
