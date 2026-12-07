@@ -16,6 +16,18 @@
             text-align: right;
         }
 
+        #watchTimer {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            max-width: 45vw;
+            text-align: left;
+        }
+
+        #watchTimerMessage {
+            margin-top: 4px;
+        }
+
         #menuToggle {
             font: inherit;
             line-height: 1;
@@ -62,6 +74,11 @@
     </style>
 </head>
 <body>
+    <div id="watchTimer">
+        <div id="timerTime">0m 00s</div>
+        <div id="watchTimerMessage">You could have taken one slow breath.</div>
+    </div>
+
     <header>
         <button 
   id="menuToggle" 
@@ -86,15 +103,6 @@
     <div>
         <img src="spin.gif" id="chihuahua" alt="Chihuahua Spin">
         <p>You have sat through <span id="spinCount">0</span> <span id="spinText">spins</span>!</p>
-        <iframe
-            title="Spotify playlist"
-            src="https://open.spotify.com/embed/playlist/5dGCiyi2OaBlLk5Hls7B5S?utm_source=generator"
-            width="352"
-            height="352"
-            style="border: 0; border-radius: 12px; max-width: 100%;"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy">
-        </iframe>
     </div>
 
     <script type="module" src="script.js"></script>

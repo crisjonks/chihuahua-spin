@@ -12,6 +12,64 @@ document.addEventListener("DOMContentLoaded", () => {
     const saveStatus = document.getElementById("saveStatus");
     const menuToggle = document.getElementById("menuToggle");
     const menuPanel = document.getElementById("menuPanel");
+    const timerTime = document.getElementById("timerTime");
+    const timerMessage = document.getElementById("watchTimerMessage");
+
+    const timerMessages = [
+        { after: 0, text: "You could have taken one slow breath." },
+        { after: 30, text: "You could have stretched your fingers." },
+        { after: 60, text: "You could have refilled your water." },
+        { after: 90, text: "You could have checked the weather." },
+        { after: 120, text: "You could have made a quick snack." },
+        { after: 180, text: "You could have put one thing away." },
+        { after: 240, text: "You could have read a page of a book." },
+        { after: 300, text: "You could have found a new song." },
+        { after: 360, text: "You could have watered a plant." },
+        { after: 420, text: "You could have sent a friend a hello." },
+        { after: 480, text: "You could have cleared a little desk space." },
+        { after: 600, text: "You could have made a cup of tea." },
+        { after: 720, text: "You could have walked around for a bit." },
+        { after: 900, text: "You could have read a short chapter." },
+        { after: 1200, text: "You could have finished a small chore." },
+        { after: 1500, text: "You could have sorted one drawer." },
+        { after: 1800, text: "You could have taken a screen break." },
+        { after: 2400, text: "You could have made a simple meal." },
+        { after: 3600, text: "You could have watched a whole episode." },
+        { after: 5400, text: "You could have watched a movie." },
+        { after: 7200, text: "You could have gone for a long walk." },
+        { after: 10800, text: "You could have finished a big project." },
+        { after: 14400, text: "You could have spent an afternoon outside." },
+        { after: 21600, text: "You could have gotten a good night's sleep." }
+    ];
+
+    let timerStartedAt = Date.now();
+    try {
+        const savedStart = Number(sessionStorage.getItem("chihuahuaTimerStartedAt"));
+        if (Number.isFinite(savedStart) && savedStart > 0) {
+            timerStartedAt = savedStart;
+        } else {
+            sessionStorage.setItem("chihuahuaTimerStartedAt", String(timerStartedAt));
+        }
+    } catch {
+        // Keep the timer running for this page even if session storage is unavailable.
+    }
+
+    function updateWatchTimer() {
+        const elapsedSeconds = Math.max(0, Math.floor((Date.now() - timerStartedAt) / 1000));
+        const minutes = Math.floor(elapsedSeconds / 60);
+        const seconds = String(elapsedSeconds % 60).padStart(2, "0");
+        timerTime.textContent = `${minutes}m ${seconds}s`;
+
+        let currentMessage = timerMessages[0].text;
+        for (const item of timerMessages) {
+            if (elapsedSeconds < item.after) break;
+            currentMessage = item.text;
+        }
+        timerMessage.textContent = currentMessage;
+    }
+
+    updateWatchTimer();
+    setInterval(updateWatchTimer, 1000);
 
     let pendingGuestSpins = 0;
     if (firebaseConfigured) {
