@@ -1,4 +1,8 @@
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+    EmailAuthProvider,
+    onAuthStateChanged,
+    reauthenticateWithCredential
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { auth, db } from "./firebase-config.js";
 
@@ -7,6 +11,9 @@ const choices = document.getElementById("choices");
 const yesLink = document.getElementById("yesLink");
 const message = document.getElementById("message");
 const doneLink = document.getElementById("doneLink");
+const passwordForm = document.getElementById("passwordForm");
+const passwordInput = document.getElementById("password");
+const confirmResetButton = document.getElementById("confirmReset");
 
 const questions = [
     "Reset your spins?",
@@ -23,7 +30,17 @@ let resetting = false;
 function showStep() {
     question.textContent = questions[step];
     choices.hidden = false;
+    passwordForm.hidden = true;
     message.textContent = "";
+}
+
+function showPasswordEntry(messageText = "") {
+    question.textContent = "Enter your password to reset your spins.";
+    choices.hidden = true;
+    passwordForm.hidden = false;
+    passwordInput.value = "";
+    message.textContent = messageText;
+    passwordInput.focus();
 }
 
 onAuthStateChanged(auth, user => {
@@ -46,20 +63,43 @@ yesLink.addEventListener("click", async event => {
         return;
     }
 
+    showPasswordEntry();
+});
+
+passwordForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!signedInUser || resetting) return;
+
     resetting = true;
-    choices.hidden = true;
-    question.textContent = "Resetting your spins...";
+    confirmResetButton.disabled = true;
+    question.textContent = "Checking your password...";
 
     try {
+        const credential = EmailAuthProvider.credential(signedInUser.email, passwordInput.value);
+        await reauthenticateWithCredential(signedInUser, credential);
+        question.textContent = "Resetting your spins...";
         await setDoc(doc(db, "users", signedInUser.uid), { spins: 0 }, { merge: true });
         question.textContent = "Your spins have been reset.";
+        passwordForm.hidden = true;
         doneLink.hidden = false;
-    } catch {
-        question.textContent = "Could not reset your spins.";
-        message.textContent = "Check your Firestore setup and rules, then try again.";
-        choices.hidden = false;
-        yesLink.textContent = "Try again";
+    } catch (error) {
+        const wrongPasswordCodes = [
+            "auth/invalid-credential",
+            "auth/invalid-login-credentials",
+            "auth/wrong-password"
+        ];
+
+        if (wrongPasswordCodes.includes(error.code)) {
+            step = 0;
+            passwordForm.hidden = true;
+            showStep();
+            message.textContent = "That password was incorrect. Start the confirmations again.";
+        } else {
+            question.textContent = "Could not reset your spins.";
+            showPasswordEntry("Please check your connection and Firebase rules, then try again.");
+        }
     } finally {
         resetting = false;
+        confirmResetButton.disabled = false;
     }
 });
