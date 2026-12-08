@@ -12,24 +12,32 @@
     <p><a href="index.html">Back to Chihuahua Spin</a></p>
     <h1>Settings</h1>
 
-    <p id="accountEmail">Checking your account...</p>
-    <p>Your username and spin count appear on the public leaderboard. Use a nickname and don't include personal details.</p>
+    <div id="signedOutArea" hidden>
+        <p>Sign in to view your account settings.</p>
+        <p><a href="login.html#login">Log in</a> | <a href="login.html#signup">Sign up</a></p>
+    </div>
 
-    <h2>Account</h2>
-    <p>Username: <span id="currentUsername">Loading...</span></p>
-    <form id="usernameForm">
-        <label for="newUsername">Change username</label><br>
-        <input id="newUsername" name="username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_-]{3,20}" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-        <button id="saveUsernameButton" type="submit">Save username</button>
-    </form>
-    <p id="usernameStatus" role="status" aria-live="polite"></p>
+    <div id="signedInArea" hidden>
+        <p id="accountEmail">Checking your account...</p>
+        <p>Your username and spin count appear on the public leaderboard. Use a nickname and don't include personal details.</p>
 
-    <h2>Spins</h2>
-    <p>Saved spins: <span id="accountSpinCount">Loading...</span></p>
-    <p id="syncStatus" role="status" aria-live="polite">Checking spin sync...</p>
-    <p><a href="reset.html">Reset spins</a></p>
+        <h2>Account</h2>
+        <p>Username: <span id="currentUsername">Loading...</span></p>
+        <form id="usernameForm">
+            <label for="newUsername">Change username</label><br>
+            <input id="newUsername" name="username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_-]{3,20}" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+            <button id="saveUsernameButton" type="submit">Save username</button>
+        </form>
+        <p id="usernameStatus" role="status" aria-live="polite"></p>
 
-    <p><a id="logoutLink" href="#logout">Log out</a></p>
+        <h2>Spins</h2>
+        <p>Saved spins: <span id="accountSpinCount">Loading...</span></p>
+        <p>Time spent watching spins: <span id="spinTime">0h 0m 0s</span></p>
+        <p id="syncStatus" role="status" aria-live="polite">Checking spin sync...</p>
+        <p><a href="reset.html">Reset spins</a></p>
+
+        <p><a id="logoutLink" href="#logout">Log out</a></p>
+    </div>
 
     <script type="module" src="settings.js"></script>
     <script>

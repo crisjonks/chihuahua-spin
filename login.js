@@ -44,6 +44,10 @@ signupModeButton.addEventListener("click", event => {
     setMode("signup");
 });
 
+if (window.location.hash === "#signup") {
+    setMode("signup");
+}
+
 if (!firebaseConfigured) {
     showMessage("Firebase is not connected yet. Check firebase-config.js, then try again.");
 }

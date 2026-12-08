@@ -3,9 +3,12 @@ import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/fireb
 import { auth, db } from "./firebase-config.js";
 import { ensureUsername, saveUsername } from "./profiles.js";
 
+const signedOutArea = document.getElementById("signedOutArea");
+const signedInArea = document.getElementById("signedInArea");
 const accountEmail = document.getElementById("accountEmail");
 const currentUsername = document.getElementById("currentUsername");
 const accountSpinCount = document.getElementById("accountSpinCount");
+const spinTime = document.getElementById("spinTime");
 const syncStatus = document.getElementById("syncStatus");
 const usernameForm = document.getElementById("usernameForm");
 const newUsernameInput = document.getElementById("newUsername");
@@ -50,6 +53,14 @@ function readLocalNumber(key) {
     }
 }
 
+function formatSpinTime(spins) {
+    const totalSeconds = Math.floor((spins * 4200) / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return `${hours}h ${minutes}m ${seconds}s`;
+}
+
 onAuthStateChanged(auth, async user => {
     currentUser = user;
     if (stopListeningToSpins) {
@@ -58,10 +69,13 @@ onAuthStateChanged(auth, async user => {
     }
 
     if (!user) {
-        window.location.href = "index.html";
+        signedOutArea.hidden = false;
+        signedInArea.hidden = true;
         return;
     }
 
+    signedOutArea.hidden = true;
+    signedInArea.hidden = false;
     accountEmail.textContent = `Signed in as ${user.email || "your account"}`;
     currentUsername.textContent = "Loading...";
     accountSpinCount.textContent = "Loading...";
@@ -74,9 +88,10 @@ onAuthStateChanged(auth, async user => {
         hasLoadedSpins = true;
         const profile = snapshot.data();
         const savedSpins = profile?.spins;
-        accountSpinCount.textContent = Number.isSafeInteger(savedSpins) && savedSpins >= 0
-            ? String(savedSpins)
-            : "0";
+        const validSavedSpins = Number.isSafeInteger(savedSpins) && savedSpins >= 0 ? savedSpins : 0;
+        const visibleSpins = validSavedSpins + readLocalNumber(`chihuahuaPendingSpins:${user.uid}`);
+        accountSpinCount.textContent = String(visibleSpins);
+        spinTime.textContent = formatSpinTime(visibleSpins);
         if (typeof profile?.username === "string") {
             currentUsername.textContent = profile.username;
             newUsernameInput.value = profile.username;

@@ -1,4 +1,4 @@
-const CACHE_NAME = "chihuahua-spin-pwa-v8";
+const CACHE_NAME = "chihuahua-spin-pwa-v9";
 const APP_FILES = [
     "./",
     "./index.html",

@@ -7,11 +7,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const SPIN_INTERVAL_MS = 4200;
     const spinCountElement = document.getElementById("spinCount");
     const spinTextElement = document.getElementById("spinText");
-    const loginLink = document.getElementById("loginButton");
-    const accountArea = document.getElementById("accountArea");
-    const settingsLink = document.getElementById("settingsLink");
-    const menuToggle = document.getElementById("menuToggle");
-    const menuPanel = document.getElementById("menuPanel");
 
     function readCount(key) {
         try {
@@ -45,9 +40,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function rememberSyncError(uid, error) {
-        const key = errorKey(uid);
         try {
-            localStorage.setItem(key, error?.code || "unknown");
+            localStorage.setItem(errorKey(uid), error?.code || "unknown");
         } catch {
             // Keep the error in the console if storage is blocked.
         }
@@ -70,6 +64,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let pendingUserSpins = 0;
     let writeInProgress = false;
     let stopListeningToSpins = null;
+    const sessionStartedAt = Date.now();
+    let completedSessionSpins = 0;
 
     function saveGuestSpins() {
         try {
@@ -111,13 +107,44 @@ document.addEventListener("DOMContentLoaded", () => {
             });
     }
 
-    showSpinCount();
+    function addCompletedSpins(amount) {
+        if (amount <= 0) return;
 
-    menuToggle.addEventListener("click", () => {
-        menuPanel.hidden = !menuPanel.hidden;
-        menuToggle.setAttribute("aria-expanded", String(!menuPanel.hidden));
-        menuToggle.setAttribute("aria-label", menuPanel.hidden ? "Open menu" : "Close menu");
-    });
+        spinCounter += amount;
+        showSpinCount();
+
+        if (!currentUser) {
+            if (firebaseConfigured) {
+                pendingGuestSpins += amount;
+                saveGuestSpins();
+            }
+            return;
+        }
+
+        pendingUserSpins += amount;
+        writeCount(pendingKey(currentUser.uid), pendingUserSpins);
+        flushPendingSpins();
+    }
+
+    function checkElapsedSpins() {
+        if (authReady) {
+            const elapsed = Math.max(0, Date.now() - sessionStartedAt);
+            const completed = Math.floor(elapsed / SPIN_INTERVAL_MS);
+            const newSpins = completed - completedSessionSpins;
+            if (newSpins > 0) {
+                completedSessionSpins = completed;
+                addCompletedSpins(newSpins);
+            }
+        }
+
+        const elapsed = Math.max(0, Date.now() - sessionStartedAt);
+        const remaining = SPIN_INTERVAL_MS - (elapsed % SPIN_INTERVAL_MS);
+        const nextCheck = authReady ? Math.max(50, remaining) : 250;
+        setTimeout(checkElapsedSpins, nextCheck);
+    }
+
+    showSpinCount();
+    checkElapsedSpins();
 
     if (firebaseConfigured) {
         onAuthStateChanged(auth, async user => {
@@ -133,24 +160,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!user) {
                 pendingUserSpins = 0;
-                loginLink.hidden = false;
-                accountArea.hidden = true;
                 spinCounter = pendingGuestSpins;
                 showSpinCount();
                 return;
             }
 
-            loginLink.hidden = true;
-            accountArea.hidden = false;
             pendingUserSpins = readCount(pendingKey(user.uid));
-
             if (pendingGuestSpins > 0) {
                 pendingUserSpins += pendingGuestSpins;
                 writeCount(pendingKey(user.uid), pendingUserSpins);
                 pendingGuestSpins = 0;
                 saveGuestSpins();
             }
-
             spinCounter = pendingUserSpins;
             showSpinCount();
 
@@ -180,27 +201,8 @@ document.addEventListener("DOMContentLoaded", () => {
             } catch (error) {
                 if (currentUser?.uid !== user.uid) return;
                 rememberSyncError(user.uid, error);
-                // Keep listening to saved spins and keep new spins queued locally.
+                // Keep loading saved spins and queue new spins until the profile is writable.
             }
         });
     }
-
-    setInterval(() => {
-        if (!authReady) return;
-
-        spinCounter += 1;
-        showSpinCount();
-
-        if (!currentUser) {
-            if (firebaseConfigured) {
-                pendingGuestSpins += 1;
-                saveGuestSpins();
-            }
-            return;
-        }
-
-        pendingUserSpins += 1;
-        writeCount(pendingKey(currentUser.uid), pendingUserSpins);
-        flushPendingSpins();
-    }, SPIN_INTERVAL_MS);
 });
