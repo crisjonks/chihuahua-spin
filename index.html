@@ -37,19 +37,8 @@
             gap: 4px;
         }
 
-        #accountArea p {
-            margin: 0;
-        }
-
         #accountArea a {
             display: block;
-        }
-
-        #usernameForm {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 4px;
         }
 
         body {
@@ -83,19 +72,7 @@
             <a id="loginButton" href="login.html">Log in</a>
             <a href="leaderboard.html">Leaderboard</a>
             <div id="accountArea" hidden>
-                <span id="accountName"></span>
-                <a id="logoutButton" href="#logout">Log out</a>
-                <p id="saveStatus">Your spins are saved to your account.</p>
-                <details>
-                    <summary>Change username</summary>
-                    <form id="usernameForm">
-                        <label for="newUsername">Username</label>
-                        <input id="newUsername" name="username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_-]{3,20}" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-                        <button id="saveUsernameButton" type="submit">Save username</button>
-                    </form>
-                    <p id="usernameStatus" role="status" aria-live="polite"></p>
-                </details>
-                <a href="reset.html">Reset spins</a>
+                <a id="settingsLink" href="settings.html">Settings</a>
             </div>
         </div>
     </header>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f1f1f1">
+    <title>Settings - Chihuahua Spin</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" href="./dog.png">
+</head>
+<body>
+    <p><a href="index.html">Back to Chihuahua Spin</a></p>
+    <h1>Settings</h1>
+
+    <p id="accountEmail">Checking your account...</p>
+    <p>Your username and spin count appear on the public leaderboard. Use a nickname and don't include personal details.</p>
+
+    <h2>Account</h2>
+    <p>Username: <span id="currentUsername">Loading...</span></p>
+    <form id="usernameForm">
+        <label for="newUsername">Change username</label><br>
+        <input id="newUsername" name="username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_-]{3,20}" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <button id="saveUsernameButton" type="submit">Save username</button>
+    </form>
+    <p id="usernameStatus" role="status" aria-live="polite"></p>
+
+    <h2>Spins</h2>
+    <p>Saved spins: <span id="accountSpinCount">Loading...</span></p>
+    <p id="syncStatus" role="status" aria-live="polite">Checking spin sync...</p>
+    <p><a href="reset.html">Reset spins</a></p>
+
+    <p><a id="logoutLink" href="#logout">Log out</a></p>
+
+    <script type="module" src="settings.js"></script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./service-worker.js")
+                    .catch(error => console.error("Could not register the app service worker:", error));
+            });
+        }
+    </script>
+</body>
+</html>
