@@ -5,6 +5,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { auth, db } from "./firebase-config.js";
+import { ensureUsername } from "./profiles.js";
 
 const question = document.getElementById("question");
 const choices = document.getElementById("choices");
@@ -43,14 +44,26 @@ function showPasswordEntry(messageText = "") {
     passwordInput.focus();
 }
 
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, async user => {
     if (!user) {
+        signedInUser = null;
         window.location.href = "index.html";
         return;
     }
 
     signedInUser = user;
-    showStep();
+    question.textContent = "Preparing your account...";
+    try {
+        await ensureUsername(db, user);
+        if (signedInUser?.uid !== user.uid) return;
+        showStep();
+    } catch (error) {
+        if (signedInUser?.uid !== user.uid) return;
+        question.textContent = "Could not prepare your account.";
+        message.textContent = error?.code?.includes("permission-denied")
+            ? "Publish the updated firestore.rules file in Firebase, then try again."
+            : "Check your connection and Firebase setup, then try again.";
+    }
 });
 
 yesLink.addEventListener("click", async event => {

@@ -1,12 +1,15 @@
-const CACHE_NAME = "chihuahua-spin-pwa-v6";
+const CACHE_NAME = "chihuahua-spin-pwa-v7";
 const APP_FILES = [
     "./",
     "./index.html",
     "./login.html",
     "./reset.html",
+    "./leaderboard.html",
     "./script.js",
     "./login.js",
     "./reset.js",
+    "./profiles.js",
+    "./leaderboard.js",
     "./firebase-config.js",
     "./manifest.webmanifest",
     "./dog.png",

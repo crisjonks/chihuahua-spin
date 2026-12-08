@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f1f1f1">
+    <title>Leaderboard - Chihuahua Spin</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" href="./dog.png">
+</head>
+<body>
+    <p><a href="index.html">Back to Chihuahua Spin</a></p>
+    <h1>Leaderboard</h1>
+    <p>Your username and spin count are public. Choose a nickname and don't use personal details.</p>
+    <p id="leaderboardMessage" role="status" aria-live="polite">Loading leaderboard...</p>
+    <table>
+        <thead>
+            <tr><th scope="col">Rank</th><th scope="col">Name</th><th scope="col">Spins</th></tr>
+        </thead>
+        <tbody id="leaderboardRows"></tbody>
+    </table>
+    <script type="module" src="leaderboard.js"></script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./service-worker.js")
+                    .catch(error => console.error("Could not register the app service worker:", error));
+            });
+        }
+    </script>
+</body>
+</html>

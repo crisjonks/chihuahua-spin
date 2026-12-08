@@ -16,6 +16,10 @@
     </p>
 
     <form id="authForm">
+        <p id="usernameField" hidden>
+            <label for="username">Username</label><br>
+            <input id="username" name="username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_-]{3,20}" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </p>
         <p>
             <label for="email">Email</label><br>
             <input id="email" name="email" type="email" autocomplete="email" required>
@@ -26,6 +30,8 @@
         </p>
         <button id="submitButton" type="submit">Log in</button>
     </form>
+
+    <p id="publicUsernameNote" hidden>Your username and spin count appear on the public leaderboard. Choose a nickname; don't use your real name or personal details.</p>
 
     <p><a id="resetPassword" href="#reset-password">Forgot your password?</a></p>
     <p id="message" role="status" aria-live="polite"></p>
